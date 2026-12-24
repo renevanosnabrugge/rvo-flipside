@@ -1,4 +1,4 @@
-import { renderDecks, showAnswers, updateDeck } from './decks.js';
+import { renderDecks, showAnswers, showHeading, showIntro, updateDeck } from './decks.js';
 import { CHANNEL } from './sync.js';
 
 const channel = new BroadcastChannel(CHANNEL);
@@ -11,18 +11,25 @@ channel.onmessage = ({ data }) => {
     state = null;
     rendered = '';
     document.getElementById('cards').innerHTML = '';
+    showIntro(null);
+    showHeading('');
     counter.textContent = 'Wachten op de quizmaster…';
     return;
   }
   if (data.type !== 'state') return;
   state = data;
   counter.textContent = data.counter;
+  // During the intro the round title is shown large instead of the heading.
+  document.getElementById('heading').hidden = !!data.intro;
+  counter.hidden = !!data.intro;
+  showHeading(data.title);
+  showIntro(data.intro);
   const layout = JSON.stringify([data.counter, data.decks]);
   if (layout !== rendered) {
     rendered = layout;
     renderDecks(data.decks);
   }
-  showAnswers(data.decks.length, data.answers);
+  showAnswers(data.decks, data.answers);
   draw();
 };
 

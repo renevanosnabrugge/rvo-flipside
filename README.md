@@ -1,6 +1,6 @@
 # FlipSide
 
-A retro-cassette music quiz that runs locally on your laptop. Round one is **Original vs Cover**. The interface is in Dutch.
+A retro-cassette music quiz that runs locally on your laptop, with **Original vs Cover** rounds (two decks) and **Luister goed** rounds (one deck: guess the artist, title, film and so on). The interface is in Dutch.
 
 ## Start
 
@@ -29,7 +29,9 @@ Options: `npm start -- --no-open` does not open a browser, and the `PORT` enviro
 
 1. Click **▣ Publiek**, drag that window to the TV and click its fullscreen button (or press `F`, or double-click).
 2. Choose the source at the top: **TIDAL · automatisch** (default), **TIDAL · handmatig** or **Lokale audio · automatisch**.
-3. Select a cassette and play it. Press **◉ Uncover** to reveal both answers. Changing questions hides them again.
+3. Select a cassette and play it. Press **◉ Uncover** to reveal all answers. Changing questions hides them again.
+
+A round with a title or explanation opens with an intro screen, also on the TV. Press **▶ Start ronde** (or `Space` / `→`) to begin, and **ℹ Uitleg** to show it again.
 
 | Key | Action |
 | --- | --- |
@@ -38,7 +40,7 @@ Options: `npm start -- --no-open` does not open a browser, and the `PORT` enviro
 | `U` | Uncover / hide |
 | `←` / `→` | Previous / next question |
 
-The audience window shows the question number, the two cassettes, the active one, progress, and the answers after Uncover. It contains no controls, and it never receives artists or titles before you uncover them.
+The audience window shows the round intro, the question number, the cassettes, the active one, progress, and the answers after Uncover. It contains no controls, and it never receives the answers before you uncover them.
 
 ## TIDAL (automatic)
 
@@ -80,11 +82,30 @@ For audio files that you are allowed to play, FlipSide starts and stops fragment
 
 The `audio` folder is not committed to Git.
 
+## Creating rounds
+
+In **⚙ Instellen**, open the **Rondes** tab:
+
+1. Press **+ Ronde**, then enter a title and an explanation. Rounds can be reordered, copied and removed here.
+2. Choose the type: **Luister goed** (one deck) or **Origineel vs Cover**. The type can only be changed while the round is empty.
+3. For a one-deck round, choose what players have to guess: artist, title, film, year or your own field.
+4. Under **Nummers toevoegen**, paste a TIDAL playlist link or track links (one per line), press **Inladen**, select the songs and add them. In an Original vs Cover round the songs are paired in order: original, cover, original, cover.
+5. Switch to the **Vragen** tab to check the answers and set the fragments.
+
+### What TIDAL fills in
+
+Pasting a TIDAL track link, here or in the **Vragen** tab, fills empty fields only: artist, title, year and, for titles such as `(From "…")`, the film. It uses TIDAL's public pages, so it needs an internet connection but no login.
+
+- Check the year: it is the release date of that TIDAL edition, which can be a reissue.
+- The film is usually not available, and the language never is.
+- A playlist must be public. Only the tracks on TIDAL's public embed page are found, which may be limited to the first 50.
+- This relies on the layout of those pages, so a TIDAL update can break it.
+
 ## Editing fragments
 
 **⚙ Instellen** opens the studio. It shows the answers, so make sure only the audience window is visible to players. Playback in the studio is not sent to the audience.
 
-1. Pick a question and **A** or **B**.
+1. In the **Vragen** tab, pick a question and, in a two-deck round, **A** or **B**.
 2. **TIDAL automatic** and **local audio:** press **▶ Luister**, then drag the slider or use the step buttons.
    **TIDAL manual:** open the track, then start the FlipSide clock together with the music. After skipping in TIDAL, type the position and press **Zet klok gelijk**.
 3. Press `[` to mark the start and `]` to mark the end. The duration is calculated.
@@ -128,7 +149,15 @@ Multiple rounds use this form, and a round selector appears when there is more t
 { "version": 2, "rounds": [{ "type": "original-cover", "title": "Ronde 1", "questions": [] }] }
 ```
 
-Each round needs at least one question.
+Each round needs at least one question. A round can have an `"explanation"`. A `"single"` round has one track per question and lists what to guess in `"fields"`; `movie`, `year` and your own fields (in `extra`) are stored on the track:
+
+```json
+{
+  "type": "single", "title": "Filmmuziek", "explanation": "Welke film is dit?",
+  "fields": ["artist", "song", "movie", "Acteur"],
+  "questions": [[{ "artist": "", "song": "", "movie": "", "extra": { "Acteur": "" }, "link": "", "filename": "", "start": 0, "duration": 15 }]]
+}
+```
 
 ## Development
 
@@ -138,7 +167,7 @@ npm test
 
 | Path | Contents |
 | --- | --- |
-| `server.js`, `src\` | Local Express server and JSON storage |
+| `server.js`, `src\` | Local Express server, JSON storage and TIDAL lookup |
 | `public\` | Quizmaster and audience pages (plain HTML, CSS, JavaScript) |
 | `public\shared\` | Quiz format and time helpers, used by server and browser |
 | `public\js\providers\` | Playback providers |
@@ -146,6 +175,6 @@ npm test
 | `test\` | Node test runner tests |
 
 - **Add a music source:** add a provider in `public\js\providers\`, register it in `index.js` and add an option to the source selector in `public\index.html`.
-- **Add a round type** (Who Sampled Who, Guess the Intro, Guess the Artist, Music Rebus): register it in `ROUND_TYPES` in `public\shared\quiz-format.js`. Rounds that need more than audio, such as Music Rebus, also need their own rendering. Only Original vs Cover is implemented.
+- **Add a round type** (for example Who Sampled Who or Music Rebus): register it in `ROUND_TYPES` in `public\shared\quiz-format.js`. Rounds that need more than audio, such as Music Rebus, also need their own rendering.
 
 The quizmaster and audience windows synchronize with `BroadcastChannel`, so both must run in the same browser on the same laptop.

@@ -3,9 +3,10 @@ import { copyFile, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { parseQuiz, serializeQuiz } from '../public/shared/quiz-format.js';
+import { addTracks, createQuestion, fillTrack, parseQuiz, serializeQuiz } from '../public/shared/quiz-format.js';
 import { changeFragment, formatPosition, parseTime } from '../public/shared/time.js';
 import { createApp } from '../src/app.js';
+import { describe, lookup } from '../src/tidal.js';
 
 const source = new URL('../FlipSide.json', import.meta.url);
 let dir;
@@ -90,6 +91,44 @@ test('keeps the original array format and supports multiple rounds', async () =>
   assert.equal(multi.version, 2);
   assert.equal(parseQuiz(multi).rounds.length, 2);
   assert.throws(() => parseQuiz({ rounds: [{ type: 'unknown', questions: [] }] }));
+});
+
+test('reads TIDAL track and playlist pages and fills a round without overwriting answers', async () => {
+  const trackPage = `<meta property="music:release_date" content="1994-05-01">
+<script type="application/ld+json">{"@type":"MusicRecording","name":"Misirlou","byArtist":[{"name":"Dick Dale"}],"inAlbum":{"name":"Pulp Fiction (Original Motion Picture Soundtrack)"}}</script>`;
+  const playlistPage = `<list-item tabindex="1" product-id="11" product-type="track" >
+<span slot="title">Every 1&#39;s a Winner (Single Version)</span><span slot="artist"><a>Hot Chocolate</a></span><time slot="duration">4:49</time></list-item>`;
+  const requested = [];
+  const fetchPage = async (url) => {
+    requested.push(url);
+    return new Response(url.includes('/playlists/') ? playlistPage : trackPage);
+  };
+
+  assert.deepEqual((await lookup('https://tidal.com/browse/track/22?u', fetchPage)).tracks, [{
+    link: 'https://tidal.com/track/22', song: 'Misirlou', artist: 'Dick Dale', movie: 'Pulp Fiction', year: '1994',
+  }]);
+  const list = await lookup('https://listen.tidal.com/playlist/1c5d01ed-4f05-40c4-bd28-0f73099e9648', fetchPage);
+  assert.equal(list.tracks[0].song, "Every 1's a Winner");
+  assert.equal(list.tracks[0].artist, 'Hot Chocolate');
+  await assert.rejects(lookup('https://example.com/track/1', fetchPage), { status: 400 });
+  assert.deepEqual(requested, [
+    'https://tidal.com/track/22',
+    'https://embed.tidal.com/playlists/1c5d01ed-4f05-40c4-bd28-0f73099e9648',
+  ]);
+  assert.deepEqual(describe('Danger Zone - From "Top Gun"'), { song: 'Danger Zone', movie: 'Top Gun' });
+  assert.equal(describe('Stay', 'Music From The Motion Picture Reality Bites').movie, 'Reality Bites');
+
+  const round = { type: 'single', questions: [createQuestion('single')] };
+  const added = addTracks(round, [...list.tracks, ...list.tracks]);
+  assert.equal(round.questions.length, 2, 'the blank question is replaced');
+  added[0].song = 'Typed';
+  fillTrack(added[0], { song: 'Other', year: '1978' });
+  assert.deepEqual([added[0].song, added[0].year], ['Typed', '1978']);
+  assert.equal(parseQuiz({ rounds: [{ ...round, title: 'Disco', fields: ['song', 'Acteur'] }] }).rounds.length, 1);
+
+  const pairs = { type: 'original-cover', questions: [createQuestion()] };
+  addTracks(pairs, [...list.tracks, ...list.tracks, ...list.tracks]);
+  assert.deepEqual(pairs.questions.map((question) => question.map((track) => !!track.link)), [[true, true], [true, false]]);
 });
 
 test('calculates fragment positions from seconds and mm:ss', () => {

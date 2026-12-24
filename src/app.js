@@ -3,6 +3,7 @@ import { mkdir, readdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ConflictError, createQuizStore } from './quizStore.js';
+import { lookup } from './tidal.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const AUDIO_EXTENSIONS = new Set(['.mp3', '.m4a', '.aac', '.flac', '.wav', '.ogg']);
@@ -14,6 +15,7 @@ export function createApp({
   quizFile = path.join(ROOT, 'FlipSide.json'),
   backupDir = path.join(ROOT, 'backups'),
   audioDir = path.join(ROOT, 'audio'),
+  fetchPage = fetch,
 } = {}) {
   const app = express();
   const store = createQuizStore({ file: quizFile, backupDir });
@@ -37,6 +39,10 @@ export function createApp({
     } catch (error) {
       res.status(error instanceof ConflictError ? 409 : 400).json({ error: error.message });
     }
+  });
+
+  app.get('/api/tidal', async (req, res) => {
+    res.json(await lookup(String(req.query.link ?? ''), fetchPage));
   });
 
   app.get('/api/audio', async (req, res) => {

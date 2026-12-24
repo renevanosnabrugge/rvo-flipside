@@ -1,8 +1,11 @@
 // The "Studio" dialog: fragment editor and question management.
-import { createQuestion, parseQuiz, serializeQuiz, sidesFor } from '../shared/quiz-format.js';
+import {
+  createQuestion, fieldValue, FIELDS, fillTrack, parseQuiz, roundFields, serializeQuiz, setFieldValue, sidesFor,
+} from '../shared/quiz-format.js';
 import { changeFragment, formatPosition, formatPrecise, parseTime } from '../shared/time.js';
 import { providers } from './providers/index.js';
-import { openTidalTrack } from './providers/tidalManual.js';
+import { openTidalTrack, trackUrl } from './providers/tidalManual.js';
+import { createRounds, lookupTidal } from './rounds.js';
 import { onSaveStatus, questions, round, saveQuiz, store } from './store.js';
 
 const $ = (id) => document.getElementById(id);
@@ -30,13 +33,50 @@ export function createEditor({ player, getMode, getIndex, setIndex, onClose }) {
 
   function showQuestions() {
     $('pick').replaceChildren(...questions().map((question, i) => new Option(
-      `${i + 1} · ${question[1]?.song || 'Nieuwe vraag'}   ${question.map((t) => (t.marked ? '✓' : '○')).join(' ')}`,
+      `${i + 1} · ${question.at(-1).song || 'Nieuwe vraag'}   ${question.map((t) => (t.marked ? '✓' : '○')).join(' ')}`,
       i,
     )));
     $('pick').value = getIndex();
     $('remove').disabled = questions().length === 1;
     $('up').disabled = getIndex() === 0;
     $('down').disabled = getIndex() === questions().length - 1;
+  }
+
+  /** The answer fields; a one-track round shows the fields it asks for. */
+  function showDetails() {
+    const current = track();
+    for (const key of ['artist', 'song', 'language', 'movie', 'year', 'link', 'filename']) $(key).value = current[key] ?? '';
+    const single = round().type === 'single';
+    const fields = single ? roundFields(round()) : [];
+    $('languageBox').hidden = single;
+    for (const key of ['movie', 'year']) $(`${key}Box`).hidden = !fields.includes(key);
+    $('customFields').replaceChildren(...fields.filter((field) => !Object.hasOwn(FIELDS, field)).map((field) => {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.value = fieldValue(current, field);
+      input.onchange = () => {
+        setFieldValue(current, field, input.value.trim());
+        saveQuiz();
+      };
+      label.append(field, input);
+      return label;
+    }));
+  }
+
+  async function autofill(target) {
+    if (!trackUrl(target.link)) return;
+    say('Gegevens ophalen uit TIDAL…');
+    try {
+      const [info] = await lookupTidal(target.link);
+      fillTrack(target, info);
+      await saveQuiz();
+      if (target === track()) {
+        showDetails();
+        showQuestions();
+      }
+    } catch (error) {
+      say(`⚠ ${error.message}`);
+    }
   }
 
   async function showAudioFiles() {
@@ -49,18 +89,19 @@ export function createEditor({ player, getMode, getIndex, setIndex, onClose }) {
 
   /** Stops playback and shows the selected track. */
   function edit(n = side) {
-    side = n;
+    side = Math.min(n, questions()[getIndex()].length - 1);
     testing = false;
     player.stop();
     const current = track();
     showQuestions();
     showTiming();
-    $('ea').className = n ? '' : 'sel';
-    $('eb').className = n ? 'sel' : '';
     const [a, b] = sidesFor(round().type, questions()[getIndex()]);
+    $('ea').className = side ? '' : 'sel';
+    $('eb').className = side ? 'sel' : '';
     $('ea').textContent = `${a.letter}\u00a0 ${a.label}`;
-    $('eb').textContent = `${b.letter}\u00a0 ${b.label}`;
-    for (const key of ['artist', 'song', 'language', 'link', 'filename']) $(key).value = current[key] ?? '';
+    $('eb').textContent = b ? `${b.letter}\u00a0 ${b.label}` : '';
+    $('eb').hidden = !b;
+    showDetails();
     say(current.marked ? '✓ Ingesteld' : '☆ Voorbeeldtijd');
     $('sync').value = formatPosition(current.start);
     $('syncbox').hidden = playsAudio();
@@ -174,12 +215,14 @@ export function createEditor({ player, getMode, getIndex, setIndex, onClose }) {
   $('visit').onclick = () => {
     try { openTidalTrack(track().link); } catch (error) { say(error.message); }
   };
-  for (const key of ['artist', 'song', 'language', 'link', 'filename']) {
+  for (const key of ['artist', 'song', 'language', 'movie', 'year', 'link', 'filename']) {
     $(key).onchange = () => {
-      track()[key] = $(key).value.trim();
+      const target = track();
+      target[key] = $(key).value.trim();
       if (key === 'filename' || key === 'link') edit();
       else showQuestions();
       saveQuiz();
+      if (key === 'link') autofill(target);
     };
   }
   $('start').onchange = () => setTime('start', parseTime($('start').value));
@@ -256,10 +299,42 @@ export function createEditor({ player, getMode, getIndex, setIndex, onClose }) {
       store.quiz = quiz;
       store.roundIndex = 0;
       commit(0);
+      rounds.render();
     } catch (error) {
       say(`Ongeldige JSON: ${error.message}`);
     }
   };
+
+  const roundsOpen = () => !$('roundsTab').hidden;
+  const rounds = createRounds({
+    onSelect() {
+      player.stop();
+      setIndex(0);
+    },
+    onTracks() {
+      // Only redraw: reloading the track would interrupt the user.
+      if (!roundsOpen()) {
+        showQuestions();
+        showDetails();
+      }
+    },
+  });
+
+  function showTab(name) {
+    $('roundsTab').hidden = name !== 'rounds';
+    $('questionsTab').hidden = name === 'rounds';
+    $('tabRounds').className = name === 'rounds' ? 'sel' : '';
+    $('tabQuestions').className = name === 'rounds' ? '' : 'sel';
+    if (name === 'rounds') {
+      player.stop();
+      rounds.render();
+    } else {
+      edit(0);
+    }
+  }
+
+  $('tabRounds').onclick = () => showTab('rounds');
+  $('tabQuestions').onclick = () => showTab('questions');
 
   // Escape closes the dialog without blurring, which would lose an unsaved field.
   $('settings').addEventListener('cancel', () => document.activeElement?.blur());
@@ -271,10 +346,11 @@ export function createEditor({ player, getMode, getIndex, setIndex, onClose }) {
 
   return {
     isOpen,
+    roundsOpen,
     open() {
       $('settings').showModal();
       showAudioFiles();
-      edit(0);
+      showTab('questions');
     },
     select: edit,
     changeQuestion,

@@ -11,13 +11,20 @@
   <div class="row">
     <select id="round" aria-label="Ronde" hidden></select>
     <select id="mode" aria-label="Bron"><option value="tidal">TIDAL · automatisch</option><option value="tidal-manual">TIDAL · handmatig</option><option value="local">Lokale audio · automatisch</option></select>
+    <button id="showIntro" hidden>ℹ Uitleg</button>
     <button id="aud">▣ Publiek</button>
     <button id="edit">⚙ Instellen</button>
   </div>
 </header>
 <main>
   <div class="tag" id="counter">Laden…</div>
-  <h1>Herken jij de <em>hit?</em></h1>
+  <h1 id="heading">Herken jij de <em>hit?</em></h1>
+  <section class="intro" id="intro" hidden>
+    <div class="tag" id="introNumber"></div>
+    <h2 id="introTitle"></h2>
+    <p id="introText"></p>
+  </section>
+  <div class="host"><button id="startRound" hidden>▶ Start ronde</button></div>
   <div class="cards" id="cards"></div>
   <nav class="host"><button id="prev">← <span class="big">Vorige</span></button><button id="uncover">◉  Uncover</button><button id="next"><span class="big">Volgende </span>→</button></nav>
   <div class="host"><div id="numbers"></div><p id="hint"></p><p id="message" role="status"></p></div>
@@ -25,10 +32,37 @@
 
 <dialog id="settings">
   <div class="between"><h2>Studio</h2><button id="closeEdit">Klaar ✕</button></div>
+  <div class="row tabs"><button id="tabRounds">Rondes</button><button id="tabQuestions">Vragen</button></div>
+
+  <div id="roundsTab" hidden>
+    <div class="list" id="roundList"></div>
+    <div class="row"><button id="roundAdd">+ Nieuwe ronde</button><button id="roundUp">↑ Omhoog</button><button id="roundDown">↓ Omlaag</button><button id="roundCopy">⧉ Dupliceer</button><button id="roundRemove">Verwijder</button></div>
+    <div class="row"><label>Titel<input id="roundTitle" placeholder="Bijv. Filmmuziek"></label><label>Soort<select id="roundType"></select></label></div>
+    <p id="typeHint">De soort kan alleen gewijzigd worden zolang de ronde nog geen nummers heeft.</p>
+    <div class="row"><label>Uitleg voor de spelers<textarea id="roundText" rows="3" placeholder="Bijv. Raad de film, de titel en de artiest."></textarea></label></div>
+    <div class="editBox" id="fieldsBox">
+      <h3>Wat moet er geraden worden?</h3>
+      <div class="row" id="roundFields"></div>
+      <div class="row"><input id="newField" placeholder="Eigen veld, bijv. Acteur" style="flex:1;width:auto" aria-label="Eigen veld"><button id="addField">+ Voeg toe</button></div>
+    </div>
+    <div class="editBox">
+      <h3>Nummers toevoegen</h3>
+      <div class="row"><label>TIDAL-playlist of tracklinks (één per regel)<textarea id="importLinks" rows="2" placeholder="https://tidal.com/playlist/…"></textarea></label><button id="load" style="align-self:end">Inladen</button></div>
+      <div id="foundBox" hidden>
+        <label class="check"><input type="checkbox" id="allFound"><span>Alles selecteren</span></label>
+        <div class="list" id="found"></div>
+        <button id="addFound" class="lime"></button>
+      </div>
+      <p id="importStatus" role="status"></p>
+    </div>
+  </div>
+
+  <div id="questionsTab">
   <div class="row"><select style="flex:1" id="pick" aria-label="Vraag kiezen"></select><button id="add">+ Vraag</button></div>
   <div class="row"><button id="up" title="Vraag eerder zetten">↑ Omhoog</button><button id="down" title="Vraag later zetten">↓ Omlaag</button><button id="duplicate">⧉ Dupliceer</button><button id="remove">Verwijder</button></div>
   <div class="row"><button id="ea">A &nbsp; Origineel</button><button id="eb">B &nbsp; Cover / hit</button></div>
-  <div class="row"><label>Artiest<input id="artist"></label><label>Titel<input id="song"></label><label>Originele taal<input id="language" placeholder="Bijv. Frans"></label></div>
+  <div class="row"><label>Artiest<input id="artist"></label><label>Titel<input id="song"></label><label id="movieBox">Film<input id="movie"></label><label id="yearBox">Jaar<input id="year"></label><label id="languageBox">Originele taal<input id="language" placeholder="Bijv. Frans"></label></div>
+  <div class="row" id="customFields"></div>
   <div class="row"><label>TIDAL-tracklink of nummer<input id="link" placeholder="https://tidal.com/track/…"></label><button id="visit" style="align-self:end">Open TIDAL ↗</button></div>
   <div class="row"><label>Bestandsnaam voor lokale audio<input id="filename" list="audioFiles" placeholder="Bijv. 01-a.mp3"></label><button id="attach" style="align-self:end">Koppel audio…</button><button id="many" style="align-self:end">Hele selectie…</button></div>
   <datalist id="audioFiles"></datalist>
@@ -45,6 +79,7 @@
       <label>Duur in sec<input id="dur" inputmode="decimal"><span class="row steps" data-target="duration"><button data-step="-5">−5</button><button data-step="-1">−1</button><button data-step="1">+1</button><button data-step="5">+5</button></span></label>
     </div>
     <div class="between" style="margin:0"><button id="test">▶ Test fragment</button><span id="saved" role="status"></span></div>
+  </div>
   </div>
   <div class="between"><button id="import">Importeer JSON</button><button id="export">Exporteer JSON ↓</button></div>
   <p>Wijzigingen worden direct opgeslagen in FlipSide.json; de vorige versie gaat naar de map backups. Gekoppelde audio wordt gekopieerd naar de map audio.</p>

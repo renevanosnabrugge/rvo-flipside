@@ -1,6 +1,6 @@
 // Quizmaster view.
-import { sidesFor } from '../shared/quiz-format.js';
-import { renderDecks, showAnswers, updateDeck } from './decks.js';
+import { fieldLabel, fieldValue, roundFields, sidesFor } from '../shared/quiz-format.js';
+import { renderDecks, showAnswers, showHeading, showIntro, updateDeck } from './decks.js';
 import { createEditor } from './editor.js';
 import { createPlayer } from './player.js';
 import { providers } from './providers/index.js';
@@ -16,6 +16,8 @@ const channel = new BroadcastChannel(CHANNEL);
 let index = 0;
 let selected = 0;
 let revealed = false;
+let intro = false;
+let editedRound = null;
 let lastPublished = 0;
 let audienceWindow = null;
 
@@ -35,6 +37,8 @@ const editor = createEditor({
   },
   onClose() {
     player.stop();
+    selected = 0;
+    if (round() !== editedRound) intro = hasIntro();
     draw();
   },
 });
@@ -45,9 +49,20 @@ function say(text) {
 
 const sides = () => sidesFor(round().type, questions()[index]);
 const counter = () => `VRAAG ${String(index + 1).padStart(2, '0')} / ${String(questions().length).padStart(2, '0')}`;
+const isSingle = () => round().type === 'single';
+const hasIntro = () => !!(round().title || round().explanation);
+const introData = () => ({
+  number: store.roundIndex + 1,
+  title: round().title || `Ronde ${store.roundIndex + 1}`,
+  explanation: round().explanation ?? '',
+});
 const decks = () => questions()[index].map((track, n) => ({
   ...sides()[n], start: track.start, duration: track.duration, marked: track.marked,
+  ...(isSingle() && { fields: roundFields(round()).map(fieldLabel) }),
 }));
+const answers = () => questions()[index].map((track) => (isSingle()
+  ? { values: roundFields(round()).map((field) => fieldValue(track, field)) }
+  : { song: track.song, artist: track.artist, language: track.language }));
 
 /** Only neutral data leaves this window until the answers are uncovered. */
 function publish() {
@@ -56,15 +71,18 @@ function publish() {
   // While editing, playback is private and is not shown to the audience.
   const { side, status, from } = player.state;
   const active = editor.isOpen() || status === 'idle' || status === 'loading' ? null : side;
+  const showingIntro = intro && !editor.isOpen();
   channel.postMessage({
     type: 'state',
     counter: counter(),
-    decks: decks().map(({ letter, label, duration }) => ({ letter, label, duration })),
+    title: round().title ?? '',
+    intro: showingIntro ? introData() : null,
+    decks: decks().map(({ letter, label, duration, fields }) => ({ letter, label, duration, fields })),
     active,
     running: active !== null && status === 'playing',
     elapsed: active === null ? 0 : player.getPosition() - from,
     sentAt: Date.now(),
-    answers: revealed ? questions()[index].map(({ song, artist, language }) => ({ song, artist, language })) : null,
+    answers: revealed && !showingIntro ? answers() : null,
   });
 }
 
@@ -112,6 +130,7 @@ function toggle() {
 }
 
 function select(n) {
+  if (n >= questions()[index].length) return;
   selected = n;
   if (player.state.side !== null && player.state.side !== n) player.stop();
   else updateDecks();
@@ -131,7 +150,7 @@ function controls(n) {
 
 function answer() {
   $('uncover').textContent = revealed ? 'Verberg' : '◉  Uncover';
-  showAnswers(questions()[index].length, revealed ? questions()[index] : null);
+  showAnswers(decks(), revealed ? answers() : null);
   publish();
 }
 
@@ -176,11 +195,22 @@ function draw() {
   $('round').hidden = store.quiz.rounds.length < 2;
   $('round').replaceChildren(...store.quiz.rounds.map((r, i) => new Option(r.title || `Ronde ${i + 1}`, i)));
   $('round').value = store.roundIndex;
-  $('hint').textContent = playsAudio()
-    ? 'A / B kiest · Spatie speelt of pauzeert · U onthult · ← → wisselt vraag'
+  $('hint').textContent = intro ? 'Spatie of → start de ronde' : playsAudio()
+    ? `${isSingle() ? '' : 'A / B kiest · '}Spatie speelt of pauzeert · U onthult · ← → wisselt vraag`
     : 'Open de track in TIDAL, zet hem op de begintijd en start TIDAL en de timer samen (Spatie). De timer pauzeert TIDAL niet.  ☆ = voorbeeldtijd';
+  showHeading(round().title);
+  showIntro(intro ? introData() : null);
+  for (const id of ['counter', 'heading']) $(id).hidden = intro;
+  for (const element of [$('numbers'), document.querySelector('nav.host')]) element.hidden = intro;
+  $('startRound').hidden = !intro;
+  $('showIntro').hidden = intro || !hasIntro();
   updateDecks();
   answer();
+}
+
+function startRound() {
+  intro = false;
+  draw();
 }
 
 function go(target) {
@@ -209,7 +239,15 @@ $('round').onchange = () => {
   store.roundIndex = +$('round').value;
   $('round').blur();
   index = 0;
+  intro = hasIntro();
   go(0);
+};
+$('startRound').onclick = startRound;
+$('showIntro').onclick = () => {
+  intro = true;
+  revealed = false;
+  player.stop();
+  draw();
 };
 $('aud').onclick = () => {
   if (!audienceWindow || audienceWindow.closed) {
@@ -221,6 +259,7 @@ $('aud').onclick = () => {
 $('edit').onclick = () => {
   if (!store.quiz || !confirm('De editor toont de antwoorden. Kijken de spelers alleen naar het publieksvenster?')) return;
   go(index);
+  editedRound = round();
   editor.open();
   publish();
 };
@@ -229,14 +268,14 @@ document.addEventListener('keydown', (event) => {
   if (!store.quiz || event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
   if (/INPUT|SELECT|TEXTAREA/.test(event.target.tagName)) return;
   const actions = editor.isOpen()
-    ? {
+    ? editor.roundsOpen() ? {} : {
       ...editor.keys,
       a: () => editor.select(0),
       b: () => editor.select(1),
       arrowleft: () => editor.changeQuestion(index - 1),
       arrowright: () => editor.changeQuestion(index + 1),
     }
-    : {
+    : intro ? { ' ': startRound, arrowright: startRound } : {
       a: () => select(0),
       b: () => select(1),
       ' ': toggle,
@@ -269,6 +308,7 @@ setInterval(() => {
 
 try {
   await loadQuiz();
+  intro = hasIntro();
   draw();
 } catch (error) {
   $('counter').textContent = 'Kan FlipSide.json niet laden';
