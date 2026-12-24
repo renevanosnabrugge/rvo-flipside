@@ -24,10 +24,10 @@ channel.onmessage = ({ data }) => {
   counter.hidden = !!data.intro;
   showHeading(data.title);
   showIntro(data.intro);
-  const layout = JSON.stringify([data.counter, data.decks]);
-  if (layout !== rendered) {
-    rendered = layout;
-    renderDecks(data.decks);
+  const key = JSON.stringify([data.counter, data.layout, data.decks]);
+  if (key !== rendered) {
+    rendered = key;
+    renderDecks(data.decks, { layout: data.layout });
   }
   showAnswers(data.decks, data.answers);
   draw();

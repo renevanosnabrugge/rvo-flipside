@@ -15,6 +15,9 @@ export const ROUND_TYPES = {
   },
 };
 
+/** Optional `layout` of a round; rounds without it use cassettes. */
+export const LAYOUTS = { cassette: 'Cassettes', vinyl: 'Vinylplaten' };
+
 /** Standard things to guess in a one-track round. Any other entry in `round.fields` is a custom field. */
 export const FIELDS = { artist: 'Artiest', song: 'Titel', movie: 'Film', year: 'Jaar' };
 export const DEFAULT_FIELDS = ['artist', 'song'];
@@ -89,6 +92,9 @@ const isTrack = (track) =>
 
 function checkRound(round, number) {
   if (!Object.hasOwn(ROUND_TYPES, round?.type)) throw new Error(`Ronde ${number}: onbekend rondetype.`);
+  if (round.layout !== undefined && !Object.hasOwn(LAYOUTS, round.layout)) {
+    throw new Error(`Ronde ${number}: onbekende layout.`);
+  }
   const { sides } = ROUND_TYPES[round.type];
   const { questions, title, explanation, fields } = round;
   if (!isText(title) || !isText(explanation)

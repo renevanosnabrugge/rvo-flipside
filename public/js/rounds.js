@@ -1,6 +1,7 @@
 // The "Rondes" tab of the Studio: manage rounds and load their tracks from TIDAL.
 import {
-  addTracks, createQuestion, DEFAULT_FIELDS, fieldLabel, FIELDS, fillTrack, isEmptyRound, ROUND_TYPES, roundFields,
+  addTracks, createQuestion, DEFAULT_FIELDS, fieldLabel, FIELDS, fillTrack, isEmptyRound, LAYOUTS, ROUND_TYPES,
+  roundFields,
 } from '../shared/quiz-format.js';
 import { round, saveQuiz, store } from './store.js';
 
@@ -83,6 +84,7 @@ export function createRounds({ onSelect, onTracks }) {
     $('roundType').value = current.type;
     $('roundType').disabled = !isEmptyRound(current);
     $('typeHint').hidden = isEmptyRound(current);
+    $('roundLayout').value = current.layout ?? 'cassette';
     showFields();
   }
 
@@ -162,6 +164,14 @@ export function createRounds({ onSelect, onTracks }) {
     current.type = $('roundType').value;
     current.questions = [createQuestion(current.type)];
     commit(store.roundIndex);
+  };
+  $('roundLayout').replaceChildren(...Object.entries(LAYOUTS).map(([key, name]) => new Option(name, key)));
+  $('roundLayout').onchange = () => {
+    const layout = $('roundLayout').value;
+    // The default is left out, so a plain quiz keeps the original file format.
+    if (layout === 'cassette') delete round().layout;
+    else round().layout = layout;
+    saveQuiz();
   };
   $('roundTitle').onchange = () => {
     round().title = $('roundTitle').value.trim();
