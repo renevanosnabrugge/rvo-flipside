@@ -77,6 +77,7 @@ function publish() {
     counter: counter(),
     title: round().title ?? '',
     intro: showingIntro ? introData() : null,
+    layout: round().layout,
     decks: decks().map(({ letter, label, duration, fields }) => ({ letter, label, duration, fields })),
     active,
     running: active !== null && status === 'playing',
@@ -167,7 +168,7 @@ function onClick(id, action) {
 
 function draw() {
   $('counter').textContent = counter();
-  renderDecks(decks(), { controls });
+  renderDecks(decks(), { controls, layout: round().layout });
   decks().forEach((deck, n) => {
     onClick(`deck${n}`, () => select(n));
     onClick(`play${n}`, () => play(n));

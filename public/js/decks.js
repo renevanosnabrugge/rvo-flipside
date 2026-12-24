@@ -1,15 +1,17 @@
-// Cassette decks shared by the quizmaster and audience views. Never receives answers until revealed.
+// Cassette or vinyl decks shared by the quizmaster and audience views. Never receives answers until revealed.
 import { formatPosition, formatPrecise } from '../shared/time.js';
 import { cassette } from './cassette.js';
+import { vinyl } from './vinyl.js';
 
+const ART = { cassette, vinyl };
 const $ = (id) => document.getElementById(id);
 
 /** decks: [{ letter, label, start, duration, marked }]; start and marked are quizmaster only */
-export function renderDecks(decks, { controls } = {}) {
+export function renderDecks(decks, { controls, layout = 'cassette' } = {}) {
   $('cards').classList.toggle('single', decks.length === 1);
   $('cards').innerHTML = decks.map((deck, n) => `<section class="deck" id="deck${n}">
     <div class="between"><div class="row"><b class="badge">${deck.letter}</b><h2>${deck.label}</h2></div><small>${+deck.duration.toFixed(1)} SEC</small></div>
-    ${cassette(n)}
+    ${ART[layout](n)}
     <div class="answer" id="ans${n}"></div>
     <div class="rail"><i id="bar${n}"></i></div>
     <div class="between digits" style="margin-bottom:14px">${controls ? `<span class="dim">${deck.marked ? '' : '☆ '}${formatPosition(deck.start)} – ${formatPosition(deck.start + deck.duration)}</span><span id="status${n}"></span>` : '<span></span>'}<span id="left${n}">${formatPrecise(deck.duration)}</span></div>

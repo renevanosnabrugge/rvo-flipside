@@ -91,6 +91,11 @@ test('keeps the original array format and supports multiple rounds', async () =>
   assert.equal(multi.version, 2);
   assert.equal(parseQuiz(multi).rounds.length, 2);
   assert.throws(() => parseQuiz({ rounds: [{ type: 'unknown', questions: [] }] }));
+
+  multi.rounds[1].layout = 'vinyl';
+  assert.equal(parseQuiz(multi).rounds[1].layout, 'vinyl');
+  multi.rounds[1].layout = 'minidisc';
+  assert.throws(() => parseQuiz(multi), /layout/);
 });
 
 test('reads TIDAL track and playlist pages and fills a round without overwriting answers', async () => {

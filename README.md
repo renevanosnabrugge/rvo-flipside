@@ -89,8 +89,9 @@ In **⚙ Instellen**, open the **Rondes** tab:
 1. Press **+ Ronde**, then enter a title and an explanation. Rounds can be reordered, copied and removed here.
 2. Choose the type: **Luister goed** (one deck) or **Origineel vs Cover**. The type can only be changed while the round is empty.
 3. For a one-deck round, choose what players have to guess: artist, title, film, year or your own field.
-4. Under **Nummers toevoegen**, paste a TIDAL playlist link or track links (one per line), press **Inladen**, select the songs and add them. In an Original vs Cover round the songs are paired in order: original, cover, original, cover.
-5. Switch to the **Vragen** tab to check the answers and set the fragments.
+4. Choose the **Layout**: **Cassettes** or **Vinylplaten** (spinning records), used on both the quizmaster and the audience screen.
+5. Under **Nummers toevoegen**, paste a TIDAL playlist link or track links (one per line), press **Inladen**, select the songs and add them. In an Original vs Cover round the songs are paired in order: original, cover, original, cover.
+6. Switch to the **Vragen** tab to check the answers and set the fragments.
 
 ### What TIDAL fills in
 
@@ -158,6 +159,8 @@ Each round needs at least one question. A round can have an `"explanation"`. A `
   "questions": [[{ "artist": "", "song": "", "movie": "", "extra": { "Acteur": "" }, "link": "", "filename": "", "start": 0, "duration": 15 }]]
 }
 ```
+
+A round with `"layout": "vinyl"` shows vinyl records instead of cassettes.
 
 ## Development
 
