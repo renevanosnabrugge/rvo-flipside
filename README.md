@@ -1,0 +1,139 @@
+# FlipSide
+
+A retro-cassette music quiz that runs locally on your laptop. Round one is **Original vs Cover**. The interface is in Dutch.
+
+## Start
+
+Requirements: [Node.js](https://nodejs.org) 20 or newer and Microsoft Edge or Chrome.
+
+On Windows, double-click **`start.bat`**. It installs dependencies on the first run, starts the server and opens the browser.
+
+Or from a terminal:
+
+```powershell
+npm install
+npm start          # opens http://localhost:3000
+```
+
+Keep the server window open while playing; close it (or press `Ctrl+C`) to stop.
+
+Options: `npm start -- --no-open` does not open a browser, and the `PORT` environment variable changes the port. The server only listens on `127.0.0.1`.
+
+## Before the party (once)
+
+1. **Bring over your earlier timings.** The old `FlipSide.html` stored changes in the browser's localStorage, not in `FlipSide.json`. If you configured fragments there, open that old file again, choose *Instellen → Exporteer JSON*, then use *Importeer JSON* in this app. The old file is still in the Git history.
+2. **Set up the TV.** Use it as an *extended* display, not a mirrored one.
+3. **Install the tab extension** if you use TIDAL (see below).
+
+## Playing
+
+1. Click **▣ Publiek**, drag that window to the TV and click its fullscreen button (or press `F`, or double-click).
+2. Choose the source at the top: **TIDAL · handmatig** or **Lokale audio · automatisch**.
+3. Select a cassette and play it. Press **◉ Uncover** to reveal both answers. Changing questions hides them again.
+
+| Key | Action |
+| --- | --- |
+| `A` / `B` | Select original / cover |
+| `Space` | Play or pause the selected fragment |
+| `U` | Uncover / hide |
+| `←` / `→` | Previous / next question |
+
+The audience window shows the question number, the two cassettes, the active one, progress, and the answers after Uncover. It contains no controls, and it never receives artists or titles before you uncover them.
+
+## TIDAL (manual)
+
+FlipSide does **not** control the TIDAL web player. A page cannot reach another site's DOM, and FlipSide does not extract or circumvent protected streams. The timer is separate from TIDAL:
+
+1. **Open in TIDAL ↗** on the deck.
+2. In TIDAL, move to the start position shown on the deck.
+3. Start TIDAL and the FlipSide timer (`▶ Timer`) together.
+4. When FlipSide says so, pause TIDAL yourself.
+
+Pausing or stopping the timer does not pause TIDAL. A `☆` marks an example time that you have not set yet.
+
+Windows and Edge media controls can show the track title on the laptop screen, so keep the laptop screen out of sight.
+
+### FlipSide-Tab extension (optional, recommended for TIDAL)
+
+It reuses a single TIDAL tab and renames it to **Muziek**, so the tab does not give away the song. Without it, every *Open in TIDAL* opens a new tab showing the song title.
+
+1. Open `edge://extensions` (or `chrome://extensions`).
+2. Turn on **Developer mode**.
+3. Choose **Load unpacked** and select the `extension` folder.
+4. Reload the FlipSide tab.
+
+## Local audio (automatic)
+
+For audio files that you are allowed to play, FlipSide starts and stops fragments by itself.
+
+- In *Instellen*, use **Koppel audio…** for one track, or **Hele selectie…** to copy many files at once. You can also put files in the `audio` folder yourself.
+- A track is matched by its *Bestandsnaam* (the existing questions expect `01-a.mp3`, `01-b.mp3`, and so on).
+- Supported: `mp3`, `m4a`, `aac`, `flac`, `wav`, `ogg`.
+
+The `audio` folder is not committed to Git.
+
+## Editing fragments
+
+**⚙ Instellen** opens the studio. It shows the answers, so make sure only the audience window is visible to players. Playback in the studio is not sent to the audience.
+
+1. Pick a question and **A** or **B**.
+2. **TIDAL:** open the track, then start the FlipSide clock together with the music. After skipping in TIDAL, type the position and press **Zet klok gelijk**.
+   **Local audio:** press **▶ Luister** or drag the slider.
+3. Press `[` to mark the start and `]` to mark the end. The duration is calculated.
+4. Fine-tune with the ±1 and ±5 second buttons, or type values as seconds or `mm:ss`.
+5. Press **▶ Test fragment**.
+
+In the studio, `A`/`B`, `Space`, `[`, `]`, `←` and `→` work when no input field has focus.
+
+You can also add, duplicate, delete and reorder questions, and import or export the quiz.
+
+## Data and backups
+
+`FlipSide.json` is the only source of truth. Every change is saved immediately:
+
+- the previous version is copied to `backups\` (the latest 100 are kept);
+- the new file is written to a temporary file and then renamed, so a crash cannot leave a half-written quiz;
+- if the quiz was changed elsewhere (another tab), the save is refused. Reload the page.
+
+To restore a backup, stop the server and copy the file from `backups\` over `FlipSide.json`, or import it in the studio.
+
+### Format
+
+The original format is kept: an array of questions, each with two tracks.
+
+```json
+[
+  [
+    { "artist": "", "song": "", "link": "", "filename": "01-a.mp3", "start": 45, "duration": 15, "marked": true },
+    { "artist": "", "song": "", "link": "", "filename": "01-b.mp3", "start": 30, "duration": 15, "marked": true }
+  ]
+]
+```
+
+Multiple rounds use this form, and a round selector appears when there is more than one:
+
+```json
+{ "version": 2, "rounds": [{ "type": "original-cover", "title": "Ronde 1", "questions": [] }] }
+```
+
+Each round needs at least one question.
+
+## Development
+
+```powershell
+npm test
+```
+
+| Path | Contents |
+| --- | --- |
+| `server.js`, `src\` | Local Express server and JSON storage |
+| `public\` | Quizmaster and audience pages (plain HTML, CSS, JavaScript) |
+| `public\shared\` | Quiz format and time helpers, used by server and browser |
+| `public\js\providers\` | Playback providers |
+| `extension\` | FlipSide-Tab browser extension |
+| `test\` | Node test runner tests |
+
+- **Add a music source:** add a provider in `public\js\providers\`, register it in `index.js` and add an option to the source selector in `public\index.html`.
+- **Add a round type** (Who Sampled Who, Guess the Intro, Guess the Artist, Music Rebus): register it in `ROUND_TYPES` in `public\shared\quiz-format.js`. Rounds that need more than audio, such as Music Rebus, also need their own rendering. Only Original vs Cover is implemented.
+
+The quizmaster and audience windows synchronize with `BroadcastChannel`, so both must run in the same browser on the same laptop.
