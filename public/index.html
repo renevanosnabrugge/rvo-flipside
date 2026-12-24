@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="nl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlipSide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<body>
+<header>
+  <div class="logo"><i></i>FlipSide</div>
+  <div class="row">
+    <select id="round" aria-label="Ronde" hidden></select>
+    <select id="mode" aria-label="Bron"><option value="tidal">TIDAL · handmatig</option><option value="local">Lokale audio · automatisch</option></select>
+    <button id="aud">▣ Publiek</button>
+    <button id="edit">⚙ Instellen</button>
+  </div>
+</header>
+<main>
+  <div class="tag" id="counter">Laden…</div>
+  <h1>Herken jij de <em>hit?</em></h1>
+  <div class="cards" id="cards"></div>
+  <nav class="host"><button id="prev">← <span class="big">Vorige</span></button><button id="uncover">◉  Uncover</button><button id="next"><span class="big">Volgende </span>→</button></nav>
+  <div class="host"><div id="numbers"></div><p id="hint"></p><p id="message" role="status"></p></div>
+</main>
+
+<dialog id="settings">
+  <div class="between"><h2>Studio</h2><button id="closeEdit">Klaar ✕</button></div>
+  <div class="row"><select style="flex:1" id="pick" aria-label="Vraag kiezen"></select><button id="add">+ Vraag</button></div>
+  <div class="row"><button id="up" title="Vraag eerder zetten">↑ Omhoog</button><button id="down" title="Vraag later zetten">↓ Omlaag</button><button id="duplicate">⧉ Dupliceer</button><button id="remove">Verwijder</button></div>
+  <div class="row"><button id="ea">A &nbsp; Origineel</button><button id="eb">B &nbsp; Cover / hit</button></div>
+  <div class="row"><label>Artiest<input id="artist"></label><label>Titel<input id="song"></label></div>
+  <div class="row"><label>TIDAL-tracklink of nummer<input id="link" placeholder="https://tidal.com/track/…"></label><button id="visit" style="align-self:end">Open TIDAL ↗</button></div>
+  <div class="row"><label>Bestandsnaam voor lokale audio<input id="filename" list="audioFiles" placeholder="Bijv. 01-a.mp3"></label><button id="attach" style="align-self:end">Koppel audio…</button><button id="many" style="align-self:end">Hele selectie…</button></div>
+  <datalist id="audioFiles"></datalist>
+  <div class="editBox">
+    <div class="between"><h3>Fragment kiezen</h3><span class="digits" id="clock">00:00.0</span></div>
+    <p id="info"></p>
+    <div class="row" id="syncbox"><label>Positie in TIDAL (m:ss of seconden)<input id="sync" value="0"></label><button id="syncBtn" style="align-self:end">Zet klok gelijk</button></div>
+    <input id="scrub" aria-label="Positie" type="range" min="0" max="1" step=".1" hidden>
+    <div class="row steps" data-target="position"><button data-step="-5">−5s</button><button data-step="-1">−1s</button><button data-step="1">+1s</button><button data-step="5">+5s</button></div>
+    <div class="row"><button id="listen">▶ Start klok</button><button id="markIn" class="lime">[ Markeer begin</button><button id="markOut" class="lav">Markeer einde ]</button></div>
+    <div class="row">
+      <label>Begin<input id="start"><span class="row steps" data-target="start"><button data-step="-5">−5</button><button data-step="-1">−1</button><button data-step="1">+1</button><button data-step="5">+5</button></span></label>
+      <label>Einde<input id="end"><span class="row steps" data-target="end"><button data-step="-5">−5</button><button data-step="-1">−1</button><button data-step="1">+1</button><button data-step="5">+5</button></span></label>
+      <label>Duur in sec<input id="dur" inputmode="decimal"><span class="row steps" data-target="duration"><button data-step="-5">−5</button><button data-step="-1">−1</button><button data-step="1">+1</button><button data-step="5">+5</button></span></label>
+    </div>
+    <div class="between" style="margin:0"><button id="test">▶ Test fragment</button><span id="saved" role="status"></span></div>
+  </div>
+  <div class="between"><button id="import">Importeer JSON</button><button id="export">Exporteer JSON ↓</button></div>
+  <p>Wijzigingen worden direct opgeslagen in FlipSide.json; de vorige versie gaat naar de map backups. Gekoppelde audio wordt gekopieerd naar de map audio.</p>
+</dialog>
+<input type="file" id="files" accept="audio/*,.flac,.m4a,.mp3,.wav" hidden>
+<input type="file" id="json" accept=".json,application/json" hidden>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

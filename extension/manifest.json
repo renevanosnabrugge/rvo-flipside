@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "FlipSide-Tab",
+  "version": "1.0.0",
+  "description": "Masks TIDAL tab titles and lets FlipSide reuse a single TIDAL tab.",
+  "host_permissions": ["https://tidal.com/*", "https://listen.tidal.com/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://tidal.com/*", "https://listen.tidal.com/*"],
+      "js": ["tidal.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["http://localhost/*", "http://127.0.0.1/*"],
+      "js": ["flipside.js"]
+    }
+  ]
+}
