@@ -10,7 +10,7 @@
   <div class="logo"><i></i>FlipSide</div>
   <div class="row">
     <select id="round" aria-label="Ronde" hidden></select>
-    <select id="mode" aria-label="Bron"><option value="tidal">TIDAL · handmatig</option><option value="local">Lokale audio · automatisch</option></select>
+    <select id="mode" aria-label="Bron"><option value="tidal">TIDAL · automatisch</option><option value="tidal-manual">TIDAL · handmatig</option><option value="local">Lokale audio · automatisch</option></select>
     <button id="aud">▣ Publiek</button>
     <button id="edit">⚙ Instellen</button>
   </div>
@@ -28,7 +28,7 @@
   <div class="row"><select style="flex:1" id="pick" aria-label="Vraag kiezen"></select><button id="add">+ Vraag</button></div>
   <div class="row"><button id="up" title="Vraag eerder zetten">↑ Omhoog</button><button id="down" title="Vraag later zetten">↓ Omlaag</button><button id="duplicate">⧉ Dupliceer</button><button id="remove">Verwijder</button></div>
   <div class="row"><button id="ea">A &nbsp; Origineel</button><button id="eb">B &nbsp; Cover / hit</button></div>
-  <div class="row"><label>Artiest<input id="artist"></label><label>Titel<input id="song"></label></div>
+  <div class="row"><label>Artiest<input id="artist"></label><label>Titel<input id="song"></label><label>Originele taal<input id="language" placeholder="Bijv. Frans"></label></div>
   <div class="row"><label>TIDAL-tracklink of nummer<input id="link" placeholder="https://tidal.com/track/…"></label><button id="visit" style="align-self:end">Open TIDAL ↗</button></div>
   <div class="row"><label>Bestandsnaam voor lokale audio<input id="filename" list="audioFiles" placeholder="Bijv. 01-a.mp3"></label><button id="attach" style="align-self:end">Koppel audio…</button><button id="many" style="align-self:end">Hele selectie…</button></div>
   <datalist id="audioFiles"></datalist>

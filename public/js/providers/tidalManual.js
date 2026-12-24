@@ -21,7 +21,7 @@ export function openTidalTrack(link) {
 }
 
 export const tidalManualProvider = {
-  id: 'tidal',
+  id: 'tidal-manual',
   capabilities: { playsAudio: false },
 
   create() {

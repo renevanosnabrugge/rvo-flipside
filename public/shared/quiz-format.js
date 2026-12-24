@@ -17,6 +17,13 @@ export const createTrack = () => ({
   artist: '', song: '', link: '', filename: '', start: 0, duration: 15, marked: false,
 });
 
+/** A track with `"swap": true` exchanges the A and B labels of its question; the tracks stay in place. */
+export function sidesFor(type, question) {
+  const { sides } = ROUND_TYPES[type];
+  if (!question.some((track) => track.swap === true)) return sides;
+  return sides.map((side, n) => ({ ...side, label: sides[sides.length - 1 - n].label }));
+}
+
 export const createQuestion = (type = DEFAULT_TYPE) => ROUND_TYPES[type].sides.map(createTrack);
 
 const isTrack = (track) =>

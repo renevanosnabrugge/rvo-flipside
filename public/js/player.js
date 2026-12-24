@@ -43,7 +43,7 @@ export function createPlayer({ onChange, onError }) {
     try {
       state.status = 'playing';
       onChange();
-      await source.play();
+      await source.play(state.to);
     } catch (error) {
       fail(source, error);
     }

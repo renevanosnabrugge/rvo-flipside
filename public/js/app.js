@@ -1,5 +1,5 @@
 // Quizmaster view.
-import { ROUND_TYPES } from '../shared/quiz-format.js';
+import { sidesFor } from '../shared/quiz-format.js';
 import { renderDecks, showAnswers, updateDeck } from './decks.js';
 import { createEditor } from './editor.js';
 import { createPlayer } from './player.js';
@@ -43,7 +43,7 @@ function say(text) {
   $(editor.isOpen() ? 'saved' : 'message').textContent = text;
 }
 
-const sides = () => ROUND_TYPES[round().type].sides;
+const sides = () => sidesFor(round().type, questions()[index]);
 const counter = () => `VRAAG ${String(index + 1).padStart(2, '0')} / ${String(questions().length).padStart(2, '0')}`;
 const decks = () => questions()[index].map((track, n) => ({
   ...sides()[n], start: track.start, duration: track.duration, marked: track.marked,
@@ -64,7 +64,7 @@ function publish() {
     running: active !== null && status === 'playing',
     elapsed: active === null ? 0 : player.getPosition() - from,
     sentAt: Date.now(),
-    answers: revealed ? questions()[index].map(({ song, artist }) => ({ song, artist })) : null,
+    answers: revealed ? questions()[index].map(({ song, artist, language }) => ({ song, artist, language })) : null,
   });
 }
 

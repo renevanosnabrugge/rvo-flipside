@@ -28,7 +28,7 @@ export function updateDeck(n, { duration, elapsed = 0, live = false, running = f
   if ($(`status${n}`)) $(`status${n}`).textContent = status;
 }
 
-/** answers: [{ song, artist }] or null while hidden */
+/** answers: [{ song, artist, language? }] or null while hidden */
 export function showAnswers(count, answers) {
   for (let n = 0; n < count; n += 1) {
     const element = $(`ans${n}`);
@@ -37,6 +37,11 @@ export function showAnswers(count, answers) {
     if (answers) {
       element.firstChild.textContent = answers[n].song;
       element.lastChild.textContent = answers[n].artist;
+      if (answers[n].language) {
+        const language = document.createElement('small');
+        language.textContent = `Originele taal: ${answers[n].language}`;
+        element.append(language);
+      }
     }
   }
 }

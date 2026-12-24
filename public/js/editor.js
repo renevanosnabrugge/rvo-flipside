@@ -1,5 +1,5 @@
 // The "Studio" dialog: fragment editor and question management.
-import { createQuestion, parseQuiz, serializeQuiz } from '../shared/quiz-format.js';
+import { createQuestion, parseQuiz, serializeQuiz, sidesFor } from '../shared/quiz-format.js';
 import { changeFragment, formatPosition, formatPrecise, parseTime } from '../shared/time.js';
 import { providers } from './providers/index.js';
 import { openTidalTrack } from './providers/tidalManual.js';
@@ -57,7 +57,10 @@ export function createEditor({ player, getMode, getIndex, setIndex, onClose }) {
     showTiming();
     $('ea').className = n ? '' : 'sel';
     $('eb').className = n ? 'sel' : '';
-    for (const key of ['artist', 'song', 'link', 'filename']) $(key).value = current[key];
+    const [a, b] = sidesFor(round().type, questions()[getIndex()]);
+    $('ea').textContent = `${a.letter}\u00a0 ${a.label}`;
+    $('eb').textContent = `${b.letter}\u00a0 ${b.label}`;
+    for (const key of ['artist', 'song', 'language', 'link', 'filename']) $(key).value = current[key] ?? '';
     say(current.marked ? '✓ Ingesteld' : '☆ Voorbeeldtijd');
     $('sync').value = formatPosition(current.start);
     $('syncbox').hidden = playsAudio();
@@ -65,10 +68,10 @@ export function createEditor({ player, getMode, getIndex, setIndex, onClose }) {
     $('scrub').value = 0;
     $('test').textContent = playsAudio() ? '▶ Test fragment' : '▶ Test timer';
     $('info').textContent = playsAudio()
-      ? 'Koppel audio, luister en markeer het begin en einde. Sleep de schuif om te zoeken.'
+      ? 'Luister en markeer het begin en einde. Sleep de schuif om te zoeken.'
       : 'Zet TIDAL en deze app naast elkaar. Start de klok tegelijk met de muziek. De klok leest TIDAL niet uit; zet hem na doorspoelen gelijk. Markeer met [ en ].';
-    // Cue at the IN point, so seeking and listening start at the fragment.
-    if (!playsAudio() || current.filename) loadTrack();
+    // Cue at the IN point, so seeking and listening start at the fragment. TIDAL is only cued on demand.
+    if (!playsAudio() || (getMode() === 'local' && current.filename)) loadTrack();
   }
 
   function setTime(field, value) {
@@ -171,10 +174,10 @@ export function createEditor({ player, getMode, getIndex, setIndex, onClose }) {
   $('visit').onclick = () => {
     try { openTidalTrack(track().link); } catch (error) { say(error.message); }
   };
-  for (const key of ['artist', 'song', 'link', 'filename']) {
+  for (const key of ['artist', 'song', 'language', 'link', 'filename']) {
     $(key).onchange = () => {
       track()[key] = $(key).value.trim();
-      if (key === 'filename') edit();
+      if (key === 'filename' || key === 'link') edit();
       else showQuestions();
       saveQuiz();
     };
