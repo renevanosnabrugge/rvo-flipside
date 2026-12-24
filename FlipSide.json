@@ -1,0 +1,302 @@
+[
+  [
+    {
+      "artist": "Lis Sørensen",
+      "song": "Brændt",
+      "link": "https://tidal.com/track/3410268",
+      "filename": "01-a.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    },
+    {
+      "artist": "Natalie Imbruglia",
+      "song": "Torn",
+      "link": "https://tidal.com/track/500426",
+      "filename": "01-b.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    }
+  ],
+  [
+    {
+      "artist": "Claude François",
+      "song": "Comme d'habitude",
+      "link": "https://tidal.com/track/3618534",
+      "filename": "02-a.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    },
+    {
+      "artist": "Frank Sinatra",
+      "song": "My Way",
+      "link": "https://tidal.com/track/22627552",
+      "filename": "02-b.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    }
+  ],
+  [
+    {
+      "artist": "Solomon Linda's Original Evening Birds",
+      "song": "Mbube",
+      "link": "https://tidal.com/track/15141150",
+      "filename": "03-a.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    },
+    {
+      "artist": "The Tokens",
+      "song": "The Lion Sleeps Tonight",
+      "link": "https://tidal.com/track/668213",
+      "filename": "03-b.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    }
+  ],
+  [
+    {
+      "artist": "Golden Sounds",
+      "song": "Zangalewa",
+      "link": "https://tidal.com/track/111226038",
+      "filename": "04-a.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    },
+    {
+      "artist": "Shakira ft. Freshlyground",
+      "song": "Waka Waka (This Time for Africa)",
+      "link": "https://tidal.com/track/3910950",
+      "filename": "04-b.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    }
+  ],
+  [
+    {
+      "artist": "David Bisbal",
+      "song": "Silencio",
+      "link": "https://tidal.com/track/1214487",
+      "filename": "05-a.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    },
+    {
+      "artist": "Jeroen van der Boom",
+      "song": "Jij bent zo",
+      "link": "https://tidal.com/track/18787910",
+      "filename": "05-b.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    }
+  ],
+  [
+    {
+      "artist": "Riccardo Fogli",
+      "song": "Storie di tutti i giorni",
+      "link": "https://tidal.com/track/218938693",
+      "filename": "06-a.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    },
+    {
+      "artist": "Marco Borsato",
+      "song": "Dromen zijn bedrog",
+      "link": "https://tidal.com/track/15759732",
+      "filename": "06-b.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    }
+  ],
+  [
+    {
+      "artist": "Kenny Rogers",
+      "song": "She Believes in Me",
+      "link": "https://tidal.com/track/163437",
+      "filename": "07-a.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    },
+    {
+      "artist": "André Hazes",
+      "song": "Zij gelooft in mij",
+      "link": "https://tidal.com/track/11170321",
+      "filename": "07-b.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    }
+  ],
+  [
+    {
+      "artist": "Bosse",
+      "song": "Frankfurt Oder",
+      "link": "https://tidal.com/track/128356",
+      "filename": "08-a.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    },
+    {
+      "artist": "BLØF & Geike Arnaert",
+      "song": "Zoutelande",
+      "link": "https://tidal.com/track/79631351",
+      "filename": "08-b.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    }
+  ],
+  [
+    {
+      "artist": "Manu Dibango",
+      "song": "Soul Makossa",
+      "link": "https://tidal.com/track/442490528",
+      "filename": "09-a.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    },
+    {
+      "artist": "Rihanna",
+      "song": "Don't Stop the Music",
+      "link": "https://tidal.com/track/1771729",
+      "filename": "09-b.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    }
+  ],
+  [
+    {
+      "artist": "The Police",
+      "song": "Every Breath You Take",
+      "link": "https://tidal.com/track/107690648",
+      "filename": "10-a.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    },
+    {
+      "artist": "Puff Daddy & Faith Evans ft. 112",
+      "song": "I'll Be Missing You",
+      "link": "https://tidal.com/track/385837",
+      "filename": "10-b.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    }
+  ],
+  [
+    {
+      "artist": "Elvis Presley",
+      "song": "A Little Less Conversation",
+      "link": "https://tidal.com/track/78448048",
+      "filename": "11-a.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    },
+    {
+      "artist": "Elvis Presley vs. Junkie XL",
+      "song": "A Little Less Conversation (JXL Remix)",
+      "link": "https://tidal.com/track/280018424",
+      "filename": "11-b.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    }
+  ],
+  [
+    {
+      "artist": "Bonnie Tyler",
+      "song": "Total Eclipse of the Heart",
+      "link": "https://tidal.com/track/135171786",
+      "filename": "12-a.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    },
+    {
+      "artist": "David Guetta, Hypaton & Bonnie Tyler",
+      "song": "Together",
+      "link": "https://tidal.com/track/585751664",
+      "filename": "12-b.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    }
+  ],
+  [
+    {
+      "artist": "ABBA",
+      "song": "Gimme! Gimme! Gimme!",
+      "link": "https://tidal.com/track/1771758",
+      "filename": "13-a.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    },
+    {
+      "artist": "Madonna",
+      "song": "Hung Up",
+      "link": "https://tidal.com/track/1669834",
+      "filename": "13-b.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    }
+  ],
+  [
+    {
+      "artist": "Michael Jackson",
+      "song": "Wanna Be Startin' Somethin'",
+      "link": "https://tidal.com/track/1781828",
+      "filename": "14-a.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    },
+    {
+      "artist": "Rihanna",
+      "song": "Don't Stop the Music",
+      "link": "https://tidal.com/track/1771729",
+      "filename": "14-b.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    }
+  ],
+  [
+    {
+      "artist": "Dido",
+      "song": "Thank You",
+      "link": "https://tidal.com/track/23324602",
+      "filename": "15-a.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    },
+    {
+      "artist": "Eminem ft. Dido",
+      "song": "Stan",
+      "link": "https://tidal.com/track/456790312",
+      "filename": "15-b.mp3",
+      "start": 0,
+      "duration": 15,
+      "marked": false
+    }
+  ]
+]

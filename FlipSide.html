@@ -1,0 +1,181 @@
+<!doctype html><html lang="nl"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>FlipSide • Muziekquiz</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111115;color:#f8f6ef;font:16px Arial,sans-serif;--a:#c0fa68;--b:#baabff;color-scheme:dark}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer;background:#232329;border:1px solid #39393e;border-radius:11px;padding:12px 16px;font-weight:650}button:hover{filter:brightness(1.13);border-color:#aaa}button:disabled{opacity:.35}header,.row,nav,.between,.logo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between,header,nav{justify-content:space-between}header{padding:18px 4vw;border-bottom:1px solid #292930}header button,header select{font-size:14px}.logo{font-size:27px;font-weight:1000;letter-spacing:-1.6px}.logo i{width:31px;height:31px;border-radius:100%;background:repeating-radial-gradient(circle,#111 0 2px,var(--a) 3px 6px,#111 7px 8px,var(--a) 9px 14px)}main{max-width:1020px;margin:auto;padding:clamp(20px,4vh,58px) 25px 22px;text-align:center}.tag,small,.digits{font:700 13px monospace;letter-spacing:1.6px;text-transform:uppercase}.tag{color:var(--a)}h1{font-size:clamp(34px,4.7vw,65px);margin:10px 0 22px;letter-spacing:-.06em;line-height:1.04}h1 em{color:var(--b);font-style:normal}h2,h3,p{margin:0}p{color:#bcbcc7;line-height:1.48;font-size:14px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}.deck{--c:var(--a);background:#202025;border:1px solid #37373d;border-radius:23px;padding:20px 24px;min-width:0}.deck+.deck{--c:var(--b)}.deck.on{border-color:var(--c)}.deck small{color:var(--c)}.deck h2{font-size:26px;letter-spacing:-1px}.badge{display:grid;place-items:center;width:34px;height:34px;color:#19191c;background:var(--c);border-radius:10px;font-weight:900}.cass{width:100%;display:block;max-height:clamp(120px,24vh,225px);margin:15px 0 11px;color:var(--c);filter:drop-shadow(0 6px 4px #0005)}.reel{transform-box:fill-box;transform-origin:center}.on .reel{animation:roll 3s linear infinite}@keyframes roll{to{transform:rotate(360deg)}}.rail{height:5px;border-radius:9px;overflow:hidden;background:#47474f;margin:13px 0}.rail i{display:block;background:var(--c);height:100%;width:0}.digits{font-size:14px;letter-spacing:0}.dim{color:#aaaab5}.action{flex:1;background:var(--c);color:#141416;border:0;min-height:47px}.buttons{display:flex;gap:8px}.buttons button:not(.action){background:#2b2b32}.answer{overflow-wrap:anywhere;display:flex;min-height:63px;flex-direction:column;justify-content:center}.answer strong{font-size:21px;letter-spacing:-.5px}.answer span{color:var(--c);margin-top:5px}.hiddenText{color:#93939f;letter-spacing:3px;font-size:24px}nav{margin:23px 0}#uncover{color:#15151b;background:#faf9f0;min-width:210px;padding:15px 24px;font-size:18px;border-radius:30px}#numbers{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:18px 0}#numbers button{padding:8px 0;font:14px monospace;width:35px;border-radius:8px;color:#b1b1be;background:transparent}#numbers .selected{background:#eeeef5;color:#19191e}dialog{border:1px solid #505059;background:#1a1a20;border-radius:22px;width:min(720px,98vw);max-height:94dvh;color:#fff;padding:22px}dialog::backdrop{background:#050509cf}label{display:flex;flex-direction:column;gap:6px;flex:1;color:#c0c0ca;font-size:13px;min-width:95px}input,dialog select{padding:10px 12px;background:#111115;border:1px solid #474750;border-radius:8px;width:100%;color:#fff;font-size:15px}dialog .row,dialog .between{margin-bottom:13px}dialog button{font-size:14px;padding:11px 13px}dialog .sel,.lime{background:var(--a);color:#101012}.editBox{background:#27272f;padding:17px;border-radius:15px;margin-bottom:14px}.editBox .digits{font-size:28px}.editBox p{margin-bottom:12px}#scrub{accent-color:var(--b);padding:0;margin:6px 0 16px}.lav{background:var(--b);color:#141418}#saved{color:var(--a);font-size:13px}.audience .host,.audience button,.audience .buttons{display:none!important}.audience main{max-width:1200px}.audience .cass{max-height:30vh}.audience .answer strong{font-size:28px}body.audience{display:grid;min-height:100vh;align-content:center}.audience main{width:100%}[hidden]{display:none!important}
+@media(max-width:750px){main{padding:18px 12px}.cards{gap:9px}.deck{padding:12px;border-radius:16px}.deck h2{font-size:19px}.badge{width:24px;height:24px;font-size:13px;border-radius:6px}.deck .row{gap:5px}.deck small{font-size:10px}.buttons{flex-direction:column}.buttons button{padding:10px 4px;font-size:14px}.deck .digits{font-size:12px}.answer strong{font-size:16px}.answer span{font-size:14px}nav button{padding:10px}#uncover{min-width:100px;padding:12px 15px;font-size:16px}header{padding:12px}header button,header select{padding:9px;font-size:12px}header .row{gap:5px}.big{display:none}dialog{padding:15px}.editBox{padding:12px}}
+</style>
+<header><div class="logo"><i></i>FlipSide</div><div class="row"><select id="mode" aria-label="Bron"><option value="tidal">TIDAL · handmatig</option><option value="local">Lokale audio · automatisch</option></select><button id="aud">▣ Publiek</button><button id="edit">⚙ Instellen</button></div></header>
+<main><div class="tag" id="counter"></div><h1>Herken jij de <em>hit?</em></h1>
+<div class="cards" id="cards"></div>
+<nav class="host"><button id="prev">← <span class="big">Vorige</span></button><button id="uncover">Uncover</button><button id="next"><span class="big">Volgende </span>→</button></nav>
+<div class="host"><div id="numbers"></div><p id="hint" role="status"></p></div></main>
+<dialog id="settings">
+<div class="between"><h2>Studio</h2><button id="closeEdit">Klaar ✕</button></div>
+<div class="row"><select style="flex:1" id="pick" aria-label="Vraag kiezen"></select><button id="add">+ Vraag</button><button id="remove">Verwijder</button></div>
+<div class="row"><button id="ea">A &nbsp; Origineel</button><button id="eb">B &nbsp; Cover / hit</button></div>
+<div class="row"><label>Artiest<input id="artist"></label><label>Titel<input id="song"></label></div>
+<div class="row"><label>TIDAL-tracklink of nummer<input id="link" placeholder="https://tidal.com/track/…"></label><button id="visit" style="align-self:end">Open TIDAL ↗</button></div>
+<div class="row"><label>Bestandsnaam voor lokale audio<input id="filename" placeholder="Bijv. 01-a.mp3"></label><button id="attach" style="align-self:end">Koppel audio…</button><button id="many" style="align-self:end">Hele selectie…</button></div>
+<div class="editBox">
+<div class="between"><h3>Fragment kiezen</h3><span class="digits" id="clock">00:00.0</span></div>
+<p id="info"></p>
+<div class="row" id="syncbox"><label>Positie in TIDAL (m:ss of seconden)<input id="sync" value="0"></label><button id="syncBtn" style="align-self:end">Zet klok gelijk</button></div>
+<input id="scrub" aria-label="Positie" type="range" min="0" max="1" step=".1" hidden>
+<div class="row"><button id="listen">▶ Start klok</button><button id="markIn" class="lime">[ Markeer begin</button><button id="markOut" class="lav">Markeer einde ]</button></div>
+<div class="row"><label>Begin<input id="start"></label><label>Einde<input id="end"></label><label>Duur in sec<input id="dur" type="number" step=".1" min=".1"></label></div>
+<div class="between" style="margin:0"><button id="test">▶ Test fragment</button><span id="saved" role="status"></span></div></div>
+<div class="between"><button id="import">Importeer JSON</button><button id="export">Exporteer JSON ↓</button><button id="reset">Herstel voorbeeld</button></div>
+<p>Wijzigingen blijven in deze browser. Exporteer een back-up als JSON. Audio blijft op je pc. Koppel bestanden na heropenen opnieuw via Hele selectie. Kies de afspeelmodus op het speelscherm.</p>
+</dialog><input type="file" id="files" accept="audio/*,.flac,.m4a,.mp3,.wav" hidden><input type="file" id="json" accept=".json,application/json" hidden>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),demo=[[{"artist":"Lis Sørensen","song":"Brændt","link":"https://tidal.com/track/3410268","filename":"01-a.mp3","start":0,"duration":15,"marked":false},{"artist":"Natalie Imbruglia","song":"Torn","link":"https://tidal.com/track/500426","filename":"01-b.mp3","start":0,"duration":15,"marked":false}],[{"artist":"Claude François","song":"Comme d'habitude","link":"https://tidal.com/track/3618534","filename":"02-a.mp3","start":0,"duration":15,"marked":false},{"artist":"Frank Sinatra","song":"My Way","link":"https://tidal.com/track/22627552","filename":"02-b.mp3","start":0,"duration":15,"marked":false}],[{"artist":"Solomon Linda's Original Evening Birds","song":"Mbube","link":"https://tidal.com/track/15141150","filename":"03-a.mp3","start":0,"duration":15,"marked":false},{"artist":"The Tokens","song":"The Lion Sleeps Tonight","link":"https://tidal.com/track/668213","filename":"03-b.mp3","start":0,"duration":15,"marked":false}],[{"artist":"Golden Sounds","song":"Zangalewa","link":"https://tidal.com/track/111226038","filename":"04-a.mp3","start":0,"duration":15,"marked":false},{"artist":"Shakira ft. Freshlyground","song":"Waka Waka (This Time for Africa)","link":"https://tidal.com/track/3910950","filename":"04-b.mp3","start":0,"duration":15,"marked":false}],[{"artist":"David Bisbal","song":"Silencio","link":"https://tidal.com/track/1214487","filename":"05-a.mp3","start":0,"duration":15,"marked":false},{"artist":"Jeroen van der Boom","song":"Jij bent zo","link":"https://tidal.com/track/18787910","filename":"05-b.mp3","start":0,"duration":15,"marked":false}],[{"artist":"Riccardo Fogli","song":"Storie di tutti i giorni","link":"https://tidal.com/track/218938693","filename":"06-a.mp3","start":0,"duration":15,"marked":false},{"artist":"Marco Borsato","song":"Dromen zijn bedrog","link":"https://tidal.com/track/15759732","filename":"06-b.mp3","start":0,"duration":15,"marked":false}],[{"artist":"Kenny Rogers","song":"She Believes in Me","link":"https://tidal.com/track/163437","filename":"07-a.mp3","start":0,"duration":15,"marked":false},{"artist":"André Hazes","song":"Zij gelooft in mij","link":"https://tidal.com/track/11170321","filename":"07-b.mp3","start":0,"duration":15,"marked":false}],[{"artist":"Bosse","song":"Frankfurt Oder","link":"https://tidal.com/track/128356","filename":"08-a.mp3","start":0,"duration":15,"marked":false},{"artist":"BLØF & Geike Arnaert","song":"Zoutelande","link":"https://tidal.com/track/79631351","filename":"08-b.mp3","start":0,"duration":15,"marked":false}],[{"artist":"Manu Dibango","song":"Soul Makossa","link":"https://tidal.com/track/442490528","filename":"09-a.mp3","start":0,"duration":15,"marked":false},{"artist":"Rihanna","song":"Don't Stop the Music","link":"https://tidal.com/track/1771729","filename":"09-b.mp3","start":0,"duration":15,"marked":false}],[{"artist":"The Police","song":"Every Breath You Take","link":"https://tidal.com/track/107690648","filename":"10-a.mp3","start":0,"duration":15,"marked":false},{"artist":"Puff Daddy & Faith Evans ft. 112","song":"I'll Be Missing You","link":"https://tidal.com/track/385837","filename":"10-b.mp3","start":0,"duration":15,"marked":false}],[{"artist":"Elvis Presley","song":"A Little Less Conversation","link":"https://tidal.com/track/78448048","filename":"11-a.mp3","start":0,"duration":15,"marked":false},{"artist":"Elvis Presley vs. Junkie XL","song":"A Little Less Conversation (JXL Remix)","link":"https://tidal.com/track/280018424","filename":"11-b.mp3","start":0,"duration":15,"marked":false}],[{"artist":"Bonnie Tyler","song":"Total Eclipse of the Heart","link":"https://tidal.com/track/135171786","filename":"12-a.mp3","start":0,"duration":15,"marked":false},{"artist":"David Guetta, Hypaton & Bonnie Tyler","song":"Together","link":"https://tidal.com/track/585751664","filename":"12-b.mp3","start":0,"duration":15,"marked":false}],[{"artist":"ABBA","song":"Gimme! Gimme! Gimme!","link":"https://tidal.com/track/1771758","filename":"13-a.mp3","start":0,"duration":15,"marked":false},{"artist":"Madonna","song":"Hung Up","link":"https://tidal.com/track/1669834","filename":"13-b.mp3","start":0,"duration":15,"marked":false}],[{"artist":"Michael Jackson","song":"Wanna Be Startin' Somethin'","link":"https://tidal.com/track/1781828","filename":"14-a.mp3","start":0,"duration":15,"marked":false},{"artist":"Rihanna","song":"Don't Stop the Music","link":"https://tidal.com/track/1771729","filename":"14-b.mp3","start":0,"duration":15,"marked":false}],[{"artist":"Dido","song":"Thank You","link":"https://tidal.com/track/23324602","filename":"15-a.mp3","start":0,"duration":15,"marked":false},{"artist":"Eminem ft. Dido","song":"Stan","link":"https://tidal.com/track/456790312","filename":"15-b.mp3","start":0,"duration":15,"marked":false}]],key='flipside.v1';
+const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0'),precise=t=>fmt(Math.round(t*10)/10)+'.'+Math.round(t*10)%10;
+const parse=s=>{s=s.trim().replace(',','.'); if(!/^(\d+:)?\d+(\.\d+)?$/.test(s))return NaN;let a=s.split(':').map(Number);return a.length===1?a[0]:a[1]<60?a[0]*60+a[1]:NaN};
+function cassette(n){
+let reels=[134,266].map(x=>`<g transform="translate(${x} 94)"><g class="reel"><circle r="24" fill="#ece9db"/><circle r="17" fill="#151519"/>${Array.from({length:6},(_,i)=>`<rect x="-3" y="12" width="6" height="9" fill="#ece9db" transform="rotate(${60*i})"/>`).join('')}</g></g>`).join('');
+return `<svg aria-hidden="true" viewBox="0 0 400 205" class="cass"><rect x="4" y="3" width="392" height="199" rx="14" fill="currentColor"/><rect x="19" y="18" width="362" height="141" rx="9" fill="#17171d"/><clipPath id="cut${n}"><rect x="22" y="21" width="356" height="135" rx="7"/></clipPath><g clip-path="url(#cut${n})" fill="currentColor">${n?Array.from({length:18},(_,i)=>`<circle cx="345" cy="147" r="${i*19+12}" fill="none" stroke="currentColor" stroke-width="9"/>`).join(''):Array.from({length:20},(_,i)=>`<path d="M${i*26-100} 156l94-135h13l-94 135z"/>`).join('')}<path fill="#17171d" d="M22 21h125l-30 43H22z"/><text x="34" y="52" font-family="monospace" font-size="24" font-weight="bold">FS—0${n+1}</text></g><rect x="87" y="57" width="226" height="74" rx="37" fill="#131317" stroke="currentColor" stroke-width="3"/><rect x="168" y="79" width="64" height="30" fill="#494853" rx="4"/><path d="M170 100h60M180 87v7m10-7v7m10 7v7m10-7v7m10-7v7" stroke="#eee" stroke-width="2"/>${reels}<path d="M72 201l13-32h230l13 32" fill="#121216" fill-opacity=".26" stroke="#19191d" stroke-width="2"/>${[117,157,243,283].map(x=>`<circle cx="${x}" cy="187" r="7" fill="#18181c"/>`).join('')}${[[15,14],[385,14],[15,191],[385,191]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#17171d"/>`).join('')}</svg>`}
+function game(){
+let list=structuredClone(demo),idx=0,side=0,reveal=false,pub=null,clips=new Map(),audio=null,active=-1,base=0,t0=null,limit=null,from=0,testing=false,local=()=>$('mode').value==='local',current=()=>list[idx][side],studio=()=>$('settings').open;
+function valid(x){return Array.isArray(x)&&x.length>0&&x.length<=500&&x.every(q=>Array.isArray(q)&&q.length===2&&q.every(t=>t&&['artist','song','link','filename'].every(k=>typeof t[k]==='string')&&Number.isFinite(t.start)&&t.start>=0&&Number.isFinite(t.duration)&&t.duration>=.1&&t.start+t.duration<=86400))}
+try{let l=JSON.parse(localStorage.getItem(key));if(valid(l))list=l}catch{}
+const say=s=>$(studio()?'saved':'hint').textContent=s;
+function save(){try{localStorage.setItem(key,JSON.stringify(list));say('✓ Opgeslagen')}catch{say('Exporteer JSON om te bewaren.')}}
+function visit(t){
+let m=t.link.trim().match(/^(?:https:\/\/(?:www\.|listen\.)?tidal\.com\/(?:browse\/)?track\/)?(\d+)(?:[?#/].*)?$/);
+if(!m)return say('Voer een geldige TIDAL-tracklink in.');
+window.open('https://tidal.com/track/'+m[1],'_blank','noopener,noreferrer');
+}
+function mirror(){
+ if(pub&&!pub.closed)pub.document.body.replaceChildren(document.querySelector('main').cloneNode(true))
+}
+$('aud').onclick=()=>{
+ if(!pub||pub.closed){pub=window.open('','_blank','popup,width=1080,height=760');if(!pub)return say('Sta pop-ups toe voor het publieksvenster.');
+ pub.document.title='FlipSide • Publiek';pub.document.head.append(document.querySelector('style').cloneNode(true));pub.document.body.className='audience'}
+ mirror();pub.focus()
+}
+function answer(){
+ $('uncover').textContent=reveal?'Verberg':'◉  Uncover';
+ list[idx].forEach((t,n)=>{
+ let el=$('ans'+n);el.innerHTML=reveal?'<strong></strong><span></span>':'<div class="hiddenText">• • • • •</div>';
+ if(reveal){el.firstChild.textContent=t.song;el.lastChild.textContent=t.artist}
+ });mirror()
+}
+function draw(){
+ $('counter').textContent=`VRAAG ${String(idx+1).padStart(2,'0')} / ${String(list.length).padStart(2,'0')}`;
+ $('cards').innerHTML=list[idx].map((t,n)=>`<section class="deck" id="deck${n}"><div class="between"><div class="row"><b class="badge">${n?'B':'A'}</b><h2>${n?'Cover':'Origineel'}</h2></div><small>${+t.duration.toFixed(1)} SEC</small></div>${cassette(n)}<div class="answer" id="ans${n}"></div><div class="rail"><i id="bar${n}"></i></div><div class="between digits" style="margin-bottom:14px"><span class="host dim">${t.marked?'':'☆ '}${precise(t.start)} – ${precise(t.start+t.duration)}</span><span id="left${n}">${precise(t.duration)}</span></div><div class="buttons"><button class="action" id="play${n}">${local()?'▶ Speel fragment':'TIDAL ↗'}</button>${local()?'':`<button id="timer${n}">▶ Timer</button>`}<button id="stop${n}" aria-label="Stop ${n?'B':'A'}">■</button></div></section>`).join('');
+ list[idx].forEach((t,n)=>{
+ $('play'+n).onclick=()=>local()?play(n):visit(t);
+ if(!local())$('timer'+n).onclick=()=>play(n);
+ $('stop'+n).onclick=()=>{if(active===n){stop();if(!local())say('Timer gestopt. Pauzeer TIDAL zelf.')}}});
+ $('prev').disabled=!idx;$('next').disabled=idx===list.length-1;
+ $('numbers').replaceChildren(...list.map((q,i)=>{let b=document.createElement('button');b.textContent=i+1;b.className=i===idx?'selected':'';b.onclick=()=>go(i);return b}));
+ $('hint').textContent=local()?'A / B speelt een fragment · Spatie stopt · U onthult · ← → wisselt vraag':'Open TIDAL op je eigen scherm. Start en pauzeer daar zelf. De timer telt alleen af.  ☆ = voorbeeldtijd';
+ answer()
+}
+function go(i){if(i<0||i>=list.length)return;stop();idx=i;reveal=false;draw()}
+$('next').onclick=()=>go(idx+1);$('prev').onclick=()=>go(idx-1);$('uncover').onclick=()=>{reveal=!reveal;answer()};$('mode').onchange=()=>go(idx);
+function position(){return audio?audio.currentTime:base+(t0===null?0:(performance.now()-t0)/1000)}
+function stop(){
+ if(audio){let a=audio;audio=null;a.pause();a.removeAttribute('src');a.load()}
+ t0=limit=null;testing=false;base=0;active=-1;
+ if(!studio()&&$('deck0'))draw()
+}
+function loadLocal(t){
+ let url=clips.get(t.filename);
+ if(!url){say('Koppel eerst het audiobestand via Instellen.');return null}
+ let a=audio=new Audio(url);
+ a.onerror=()=>{if(a===audio){stop();say('Dit bestand kan niet worden afgespeeld.')}};return a
+}
+async function runAudio(a,start){
+ try{
+ if(start!==null)a.currentTime=start;
+ await a.play()
+ }catch{if(audio===a){stop();say('Afspelen mislukt. Controleer het bestand.')}}}
+function play(n){
+ stop();let t=list[idx][n];from=t.start;limit=from+t.duration;
+ if(local()){
+ let a=loadLocal(t);if(!a){limit=null;return}
+ a.onloadedmetadata=()=>{if(a===audio&&a.duration<=from){stop();say('Het fragment begint na het einde van het bestand.')}};
+ runAudio(a,from)
+ }else{base=from;t0=performance.now()}
+ active=n;$('deck'+n).classList.add('on');mirror()
+}
+let last=0;
+setInterval(()=>{
+ let p=position();
+ if(studio()){
+ $('clock').textContent=precise(p);
+ if(audio&&Number.isFinite(audio.duration)){$('scrub').max=audio.duration;$('scrub').value=p}
+ if(testing&&(p>=limit||audio?.ended)){pauseClock();testing=false;limit=null;say(local()?'Test afgelopen':'Tijd om TIDAL te pauzeren')}
+ $('listen').textContent=local()?(audio&&!audio.paused?'Ⅱ Pauze':'▶ Luister'):(t0!==null?'Ⅱ Pauzeer klok':'▶ Start klok');
+ return}
+ if(active<0)return;
+ if(p>=limit||audio?.ended){stop();say(local()?'Fragment afgelopen.':'■  Tijd om TIDAL te pauzeren!');return}
+ if(performance.now()-last<65)return;last=performance.now();
+ for(let d of [document,pub&&!pub.closed?pub.document:null])if(d){
+ let bar=d.getElementById('bar'+active);if(!bar)continue;
+ bar.style.width=Math.max(0,100*(p-from)/(limit-from))+'%';d.getElementById('left'+active).textContent=precise(limit-p)}
+},25);
+function pauseClock(){base=position();t0=null;audio?.pause()}
+function timing(){
+ let t=current();$('start').value=precise(t.start);$('end').value=precise(t.start+t.duration);$('dur').value=+t.duration.toFixed(1)
+}
+function setTime(k,x){
+ let t=current(),start=k==='start'?x:t.start,dur=k==='end'?x-start:k==='dur'?x:t.duration;
+ start=Math.round(start*10)/10;dur=Math.round(dur*10)/10;
+ if(!(start>=0&&dur>=.1&&start+dur<=86400)){timing();say('Controleer de tijden. Einde moet na begin liggen.');return}
+ Object.assign(t,{start,duration:dur,marked:true});timing();save();picks()
+}
+function picks(){
+ $('pick').replaceChildren(...list.map((q,i)=>new Option(`${i+1} · ${q[1].song||'Nieuwe vraag'}   ${q.map(t=>t.marked?'✓':'○').join(' ')}`,i)));
+ $('pick').value=idx;$('remove').disabled=list.length===1
+}
+function edit(n){
+ stop();side=n;let t=current();picks();$('ea').className=n?'':'sel';$('eb').className=n?'sel':'';
+ for(let k of ['artist','song','link','filename'])$(k).value=t[k];timing();
+ $('saved').textContent=t.marked?'✓ Ingesteld':'☆ Voorbeeldtijd';$('sync').value='0';
+ $('syncbox').hidden=local();$('scrub').hidden=!local();$('scrub').value=0;
+ $('test').textContent=local()?'▶ Test fragment':'▶ Test timer';
+ $('info').textContent=local()?'Koppel audio, luister en markeer het begin en einde. Sleep de schuif om te zoeken.':'Zet TIDAL en deze app naast elkaar. Start de klok tegelijk met de muziek. De klok leest TIDAL niet uit. Na doorspoelen kun je de klok gelijkzetten. Markeer met [ en ].';
+ if(local()&&clips.has(t.filename))loadLocal(t)
+}
+$('edit').onclick=()=>{if(confirm('De editor toont de antwoorden. Kijken de spelers alleen naar het publieksvenster?')){go(idx);$('settings').showModal();edit(0)}};
+$('closeEdit').onclick=()=>$('settings').close();$('settings').onclose=()=>go(idx);
+$('ea').onclick=()=>edit(0);$('eb').onclick=()=>edit(1);$('pick').onchange=()=>{idx=+$('pick').value;edit(0)};
+$('visit').onclick=()=>visit(current());
+for(let k of ['artist','song','link','filename'])$(k).onchange=()=>{current()[k]=$(k).value.trim();if(k==='filename')edit(side);save();picks()};
+for(let k of ['start','end','dur'])$(k).onchange=()=>setTime(k,parse($(k).value));
+$('markIn').onclick=()=>{setTime('start',position())};$('markOut').onclick=()=>setTime('end',position());
+$('syncBtn').onclick=()=>{let x=parse($('sync').value);if(!(x>=0&&x<86400))return say('Ongeldige positie');base=x;if(t0!==null)t0=performance.now();testing=false;say('Klok gelijkgezet')};
+$('listen').onclick=()=>{
+ if(audio&&!audio.paused||t0!==null){pauseClock();return}
+ if(local()){let a=audio||loadLocal(current());if(a)runAudio(a,null)}
+ else t0=performance.now()
+};
+$('scrub').oninput=()=>{if(audio){audio.currentTime=+$('scrub').value;testing=false}};
+$('test').onclick=()=>{
+ pauseClock();let t=current();limit=t.start+t.duration;testing=true;
+ if(local()){let a=audio||loadLocal(t);if(a)runAudio(a,t.start);else testing=false}
+ else{base=t.start;t0=performance.now();say('Alleen de klok loopt')}
+};
+$('add').onclick=()=>{if(list.length>=500)return;list.push([0,1].map(()=>({artist:'',song:'',link:'',filename:'',start:0,duration:15,marked:false})));idx=list.length-1;edit(0);save()};
+$('remove').onclick=()=>{if(list.length>1&&confirm('Deze vraag verwijderen?')){list.splice(idx,1);idx=Math.min(idx,list.length-1);edit(0);save()}};
+$('reset').onclick=()=>{if(confirm('Alle vragen en tijden vervangen door het voorbeeld?')){list=structuredClone(demo);idx=0;edit(0);save()}};
+function choose(m){$('files').multiple=m;$('files').value='';$('files').click()}
+$('attach').onclick=()=>choose(false);$('many').onclick=()=>choose(true);
+$('files').onchange=e=>{let files=[...e.target.files];if(!files.length)return;
+ for(let f of files){if(clips.has(f.name))URL.revokeObjectURL(clips.get(f.name));clips.set(f.name,URL.createObjectURL(f))}
+ if(!e.target.multiple)current().filename=files[0].name;
+ edit(side);save();say(`${list.flat().filter(t=>clips.has(t.filename)).length} van ${list.length*2} gekoppeld`)};
+$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(list,null,2)],{type:'application/json'}));a.download='FlipSide.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+$('import').onclick=()=>{$('json').value='';$('json').click()};
+$('json').onchange=async e=>{if(!e.target.files.length)return;try{let l=JSON.parse(await e.target.files[0].text());if(!valid(l))throw Error();if(confirm(`Alle vragen vervangen door ${l.length} vragen?`)){list=l;idx=0;edit(0);save()}}catch{say('Ongeldige JSON. Gebruik een export als voorbeeld.')}};
+document.onkeydown=e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||/INPUT|SELECT/.test(e.target.tagName))return;
+ let k=e.key.toLowerCase(),id=(studio()?{'[':'markIn',']':'markOut',' ':'listen'}:{u:'uncover',arrowleft:'prev',arrowright:'next',a:'play0',b:'play1'})[k];
+ if(id){e.preventDefault();$(id).click()}else if(k===' '&&!studio()){e.preventDefault();stop()}
+};
+window.onpagehide=()=>{if(pub&&!pub.closed)pub.close()};
+draw()
+}
+game()</script></html>
