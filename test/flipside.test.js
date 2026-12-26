@@ -3,6 +3,7 @@ import { copyFile, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
+import vm from 'node:vm';
 import { addTracks, createQuestion, fillTrack, parseQuiz, serializeQuiz } from '../public/shared/quiz-format.js';
 import { changeFragment, formatPosition, parseTime } from '../public/shared/time.js';
 import { createApp } from '../src/app.js';
@@ -147,4 +148,41 @@ test('calculates fragment positions from seconds and mm:ss', () => {
   assert.deepEqual(changeFragment(fragment, 'startKeepEnd', 46), { start: 46, duration: 14 });
   assert.deepEqual(changeFragment(fragment, 'end', 65), { start: 45, duration: 20 });
   assert.equal(changeFragment(fragment, 'end', 44), null);
+});
+
+test('restores the start position when TIDAL resets it', async () => {
+  const listeners = {};
+  let receive;
+  const media = {
+    isConnected: true, currentSrc: 'blob:1', duration: 200, currentTime: 0, paused: false,
+    pause() { this.paused = true; },
+    async play() {
+      this.paused = false;
+      this.currentTime = 0;
+    },
+  };
+  vm.runInNewContext(await readFile(new URL('../extension/tidal-player.js', import.meta.url), 'utf8'), {
+    setTimeout,
+    clearTimeout,
+    location: { pathname: '/' },
+    chrome: { runtime: { onMessage: { addListener: (listener) => { receive = listener; } } } },
+    document: {
+      addEventListener: (type, listener) => { listeners[type] = listener; },
+      querySelectorAll: (selector) => (selector === 'video, audio' ? [media] : [{ href: '/track/1' }]),
+      // The play button in the player bar restarts the track from the beginning.
+      querySelector: (selector) => (selector.includes('play') ? { click: () => media.play() } : null),
+    },
+  });
+  const send = (command) => new Promise((resolve) => receive(command, null, resolve));
+
+  await send({ action: 'cue', id: '1' });
+  await send({ action: 'seek', position: 45 });
+  await send({ action: 'play', to: 60 });
+  listeners.timeupdate();
+  assert.equal(media.currentTime, 45);
+
+  media.currentTime = 0;
+  listeners.timeupdate();
+  assert.equal(media.currentTime, 45);
+  await send({ action: 'pause' });
 });
