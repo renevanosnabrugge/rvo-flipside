@@ -11,6 +11,8 @@
   let stopAt = null;
   let done = false;
   let timer;
+  let seekTarget = null; // Requested position that has not been played from yet.
+  let start = null; // { from, since, until } while TIDAL may still overwrite the start position.
 
   const mediaElements = () => [...document.querySelectorAll('video, audio')];
   const current = () => (cued?.element.isConnected && cued.element.currentSrc === cued.src ? cued.element : null);
@@ -36,6 +38,8 @@
   async function cue(id) {
     const run = ++generation;
     stopAt = null;
+    seekTarget = null;
+    start = null;
     done = false;
     halt();
     if (cued?.id === id && current()) return status();
@@ -77,9 +81,18 @@
     return status();
   }
 
+  /** TIDAL may still be starting up and jump to its own position, so the requested one is restored. */
+  function keepStart() {
+    const element = current();
+    if (!element || !start || Date.now() > start.until) return;
+    const latest = start.from + (Date.now() - start.since) / 1000 + 0.5;
+    if (element.currentTime < start.from - 0.5 || element.currentTime > latest) element.currentTime = start.from;
+  }
+
   /** Stops at the OUT point here, because timers in the hidden FlipSide window may be throttled. */
   function watch() {
     clearTimeout(timer);
+    keepStart();
     if (stopAt === null) return;
     const element = current();
     if (!element || element.ended || element.currentTime >= stopAt - 0.02) {
@@ -97,6 +110,9 @@
     if (!element) throw new Error('De track is niet meer geladen in TIDAL. Druk opnieuw op Play.');
     stopAt = to;
     done = false;
+    start = { from: seekTarget ?? element.currentTime, since: Date.now(), until: Date.now() + 3000 };
+    seekTarget = null;
+    keepStart();
     document.querySelector(PLAY)?.click();
     if (!await waitFor(() => !element.paused, run, 1000)) {
       await element.play().catch(() => {
@@ -119,11 +135,14 @@
     pause() {
       generation += 1;
       stopAt = null;
+      start = null;
       halt();
       return status();
     },
     seek({ position }) {
       stopAt = null;
+      start = null;
+      seekTarget = position;
       done = false;
       const element = current();
       if (element) element.currentTime = position;
@@ -134,7 +153,7 @@
 
   // The end of a track would otherwise roll on into the next one.
   document.addEventListener('ended', () => { if (stopAt !== null) watch(); }, true);
-  document.addEventListener('timeupdate', () => { if (stopAt !== null) watch(); }, true);
+  document.addEventListener('timeupdate', () => { if (stopAt !== null) watch(); else keepStart(); }, true);
 
   chrome.runtime.onMessage.addListener((command, sender, respond) => {
     Promise.resolve()
